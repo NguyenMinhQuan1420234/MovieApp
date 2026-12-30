@@ -83,10 +83,14 @@ jobs:
       - name: Run Claude
         if: needs.claim.outputs.engine == 'claude'
         env:
+          # A token from "claude setup-token" uses your Claude plan. Without one, the API key is billed.
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MODEL: ${{ needs.claim.outputs.model }}
           BUDGET: ${{ needs.claim.outputs.budget }}
         run: |
+          # Claude Code prefers the API key when both are set, so keep only one.
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
           npm install --global @anthropic-ai/claude-code
           args=(--print --output-format json --no-session-persistence
             --allowedTools "Bash,Read,Edit,Write,Glob,Grep"
