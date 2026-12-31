@@ -31,10 +31,11 @@ const TabIcon = ({focused, icon, title}: any) => {
 const _Layout = () => {
     return (
         <Tabs
-            screenOptions={{
+            screenOptions={({ navigation }) => ({
                 tabBarShowLabel: false,
                 tabBarItemStyle: {
-                    width: '100%',
+                    // The active tab gets a double share so its icon and label fit on narrow phones.
+                    flex: navigation.isFocused() ? 2 : 1,
                     height: '100%',
                     justifyContent: 'center'
                 },
@@ -53,7 +54,7 @@ const _Layout = () => {
                     borderWidth: 1,
                     borderColor: '#0f0d23'
                 }
-            }}
+            })}
         >
         <Tabs.Screen
             name="index"

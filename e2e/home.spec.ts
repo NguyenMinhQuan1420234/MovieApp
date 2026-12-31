@@ -125,3 +125,28 @@ for (const target of ['text field', 'icon', 'right padding']) {
     }
   });
 }
+
+// The narrowest common phone widths, which the two projects do not cover.
+for (const width of [320, 360, 375]) {
+  test(`the active tab highlight fits its icon and label at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+
+    for (const [index, name] of ['Home', 'search', 'saved', 'profile'].entries()) {
+      await page.getByRole('tab').nth(index).click();
+      await expect(page.getByRole('tab').nth(index)).toHaveAttribute('aria-selected', 'true');
+
+      const label = page.getByText(name, { exact: true });
+      const highlight = label.locator('..');
+      // Polls because the highlight fades and resizes into place after a tab change.
+      await expect(async () => {
+        const pill = await box(highlight);
+        const icon = await box(highlight.locator('img:not([src*="/highlight."])'));
+        const text = await box(label);
+        // Stays clear of the rounded ends, not just inside the outer rectangle.
+        expect(icon.x - pill.x, `${name} icon`).toBeGreaterThanOrEqual(6);
+        expect(pill.x + pill.width - (text.x + text.width), `${name} label`).toBeGreaterThanOrEqual(6);
+        expect(icon.x + icon.width).toBeLessThanOrEqual(text.x);
+      }).toPass();
+    }
+  });
+}
